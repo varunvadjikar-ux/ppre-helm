@@ -1,0 +1,53 @@
+{{- if .Values.cpe.cleanupSIRegistryFile.enabled -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-cleanup-siregistry-file
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 3600
+  ttlSecondsAfterFinished: {{ .Values.jobTtlSecondsAfterFinished }}
+  template:
+    spec:
+    volumes:
+    - name: cpe-fnlogstore
+      persistentVolumeClaim:
+        {{- if eq .Values.storage.mode "existing" }}
+        claimName: {{ .Values.storage.existingClaims.cpeFnlogstore }}
+        {{- else }}
+        claimName: {{ .Release.Name }}-{{ .Release.Namespace }}-cpe-fnlogstore
+        {{- end }}
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 5
+      imagePullSecrets:
+      {{ include "adore.imagePullSecrets" $ | nindent 6 }}
+      securityContext:
+        runAsUser: 50001
+      containers:
+      - name: {{ .Release.Name }}-cleanup-siregistry-file
+        image: {{ include "icp4a.operator-image" $ }}
+        imagePullPolicy: {{ .Values.operator.image.pullPolicy }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - mountPath: /cpe-fnlogstore
+          name: cpe-fnlogstore
+        command:
+        - /bin/sh
+        - -c
+        - |
+          # This job deletes a registry file generated and modified by the CPE Pods.
+          # On version upgrades it can happen, that a CPE Pod is unable to lock and register
+          # the Pod's name in the file, whichc an lead to a lockup of the entire deplyoment's
+          # rollout
+          ls -la /cpe-fnlogstore
+          set -x
+          set -e
+          rm -f /cpe-fnlogstore/*_SIRegistry.txt
+{{- end -}}

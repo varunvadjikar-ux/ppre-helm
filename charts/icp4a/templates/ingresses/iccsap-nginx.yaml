@@ -1,0 +1,41 @@
+{{- if and (and .Values.global.ingress.enabled (eq .Values.global.ingress.ingressClassName "nginx")) .Values.iccsap.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-iccsap
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/secure-backends: "true"
+    nginx.ingress.kubernetes.io/session-cookie-name: route
+    nginx.ingress.kubernetes.io/session-cookie-hash: sha1
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+    nginx.ingress.kubernetes.io/session-cookie-path: "/"
+    nginx.ingress.kubernetes.io/session-cookie-expires: "3600"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "3600"
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    {{- if .Values.global.ingress.sslCiphers }}
+    nginx.ingress.kubernetes.io/ssl-ciphers: {{ .Values.global.ingress.sslCiphers | quote }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.global.ingress.ingressClassName }}
+  rules:
+  - host: "{{ .Release.Name}}-iccsap.{{ .Values.global.ingressDomain }}"
+    http:
+      paths:
+      - backend:
+          service:
+            name: {{ .Release.Name }}-iccsap-svc
+            port:
+              number: 6902
+        path: /iccsapsslwp
+        pathType: Prefix
+      - backend:
+          service:
+            name: {{ .Release.Name }}-iccsap-svc
+            port:
+              number: 5555
+        path: /iccsap/files
+        pathType: Prefix
+{{- end }}

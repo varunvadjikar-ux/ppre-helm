@@ -1,0 +1,106 @@
+{{- if and .Values.global.ingress.enabled (eq .Values.global.ingress.ingressClassName "nginx") }}
+
+{{- /*
+Ingress: CPE for API access (Sticky Sessions disabled)
+*/ -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-cpe
+  annotations:
+    nginx.ingress.kubernetes.io/secure-backends: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "1800"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "1800"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "1800"
+    {{- if .Values.global.ingress.sslCiphers }}
+    nginx.ingress.kubernetes.io/ssl-ciphers: {{ .Values.global.ingress.sslCiphers | quote }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.global.ingress.ingressClassName }}
+  rules:
+  - host: "{{ .Release.Name}}-cpe.{{ .Values.global.ingressDomain }}"
+    http:
+      paths:
+      - backend:
+          service:
+            name: {{ .Release.Name }}-cpe-svc
+            port:
+              number: 9443
+        path: /
+        pathType: Prefix
+---
+
+
+{{- /*
+Ingress: CPE ACCE (Sticky Sessions enabled)
+*/ -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-acce
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/secure-backends: "true"
+    nginx.ingress.kubernetes.io/session-cookie-name: route
+    nginx.ingress.kubernetes.io/session-cookie-hash: sha1
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "1800"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "1800"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "1800"
+    {{- if .Values.global.ingress.sslCiphers }}
+    nginx.ingress.kubernetes.io/ssl-ciphers: {{ .Values.global.ingress.sslCiphers | quote }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.global.ingress.ingressClassName }}
+  rules:
+  - host: "{{ .Release.Name}}-acce.{{ .Values.global.ingressDomain }}"
+    http:
+      paths:
+      - backend:
+          service:
+            name: {{ .Release.Name }}-cpe-svc
+            port:
+              number: 9443
+        path: /
+        pathType: Prefix
+---
+
+{{- /*
+Ingress: CPE Prometheus
+*/ -}}
+{{- if .Values.cpe.monitoring.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-cpe-prom
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/secure-backends: "true"
+    nginx.ingress.kubernetes.io/session-cookie-name: route
+    nginx.ingress.kubernetes.io/session-cookie-hash: sha1
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    {{- if .Values.global.ingress.sslCiphers }}
+    nginx.ingress.kubernetes.io/ssl-ciphers: {{ .Values.global.ingress.sslCiphers | quote }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.global.ingress.ingressClassName }}
+  rules:
+  - host: "{{ .Release.Name}}-cpe-prom.{{ .Values.global.ingressDomain }}"
+    http:
+      paths:
+      - backend:
+          service:
+            name: {{ .Release.Name }}-cpe-svc
+            port:
+              number: 9103
+        path: /
+        pathType: Prefix
+
+{{- end }}
+{{- end }}

@@ -1,0 +1,79 @@
+{{- /*
+Generated Container Registry
+*/}}
+
+{{- if not .Values.global.imageRegistry }}
+{{- if or (not .Values.global.aws.accountId) (not .Values.global.aws.region) }}
+{{- fail "Settings 'global.aws.accountId' and 'global.aws.region' are mandatory, if '.global.imageRegistry' is unset" }}
+{{- end -}}
+{{- end -}}
+
+
+{{- /*
+Misc
+*/}}
+
+{{- if not (or (eq .Values.global.clusterType "aks") (eq .Values.global.clusterType "eks")) }}
+{{- fail "Setting 'global.clusterType' must be set to 'aks' or 'eks'." }}
+{{- end }}
+
+{{- if not .Values.global.ingressDomain }}
+{{- fail "Setting 'global.ingressDomain' must be set." }}
+{{- end -}}
+
+{{- if not (or (eq .Values.global.license "production") (eq .Values.global.license "non-production")) }}
+{{- fail "Setting 'global.license' is invalid. Set to 'production' or 'non-production'." }}
+{{- end -}}
+
+{{- if and (not .Values.global.existingSecrets.ibmFncm) (not .Values.global.existingSecrets.allInOne) }}
+{{- fail "Setting 'global.existingSecrets.ibmFncm' or 'global.existingSecrets.allInOne' is required." }}
+{{- end -}}
+
+{{- if .Values.icp4a.icn.enabled}}
+{{- if and (not .Values.global.existingSecrets.ibmBan) (not .Values.global.existingSecrets.allInOne) }}
+{{- fail "Setting 'global.existingSecrets.ibmBan' or 'global.existingSecrets.allInOne' is required." }}
+{{- end}}
+{{- end -}}
+
+{{- if and (not .Values.global.existingSecrets.ldapBind) (not .Values.global.existingSecrets.allInOne) }}
+{{- fail "Setting 'global.existingSecrets.ldapBind' or 'global.existingSecrets.allInOne' is required." }}
+{{- end -}}
+
+{{- if not .Values.global.ldapConfiguration }}
+{{- fail "Setting 'global.ldapConfiguration' is required." }}
+{{- end -}}
+
+{{- if not .Values.global.db2Configuration }}
+{{- fail "Setting 'db2Configuration' is required." }}
+{{- end -}}
+
+
+{{- /*
+db2 GCD & ICN Configuration
+*/}}
+
+{{- if not (or .Values.global.db2Configuration.common.databaseHost .Values.global.db2Configuration.gcd.databaseHost) }}
+{{- fail "Either 'global.db2Configuration.common.databaseHost' or 'global.db2Configuration.gcd.databaseHost' is required." }}
+{{- end -}}
+
+{{- if not (or .Values.global.db2Configuration.common.databasePort .Values.global.db2Configuration.gcd.databasePort) }}
+{{- fail "Either 'global.db2Configuration.common.databasePort' or 'global.db2Configuration.gcd.databasePort' is required." }}
+{{- end -}}
+
+{{- if not (or .Values.global.db2Configuration.common.databaseName .Values.global.db2Configuration.gcd.databaseName) }}
+{{- fail "Either 'global.db2Configuration.common.databaseName' or 'global.db2Configuration.gcd.databaseName' is required." }}
+{{- end -}}
+
+{{- if .Values.icp4a.icn.enabled}}
+{{- if not (or .Values.global.db2Configuration.common.databaseName .Values.global.db2Configuration.icn.databaseName) }}
+{{- fail "Either 'global.db2Configuration.common.databaseName' or 'global.db2Configuration.icn.databaseName' is required." }}
+{{- end -}}
+{{- end -}}
+
+
+{{- /*
+db2 certificate
+*/}}
+{{- if and (eq .Values.global.db2Configuration.db2SslEnabled true) (not .Values.global.existingCertificates.db2Ssl) }}
+{{- fail "Setting 'global.existingCertificates.db2Ssl' must not be empty if 'global.db2Configuration.db2SslEnabled' is true" }}
+{{- end -}}

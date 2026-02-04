@@ -1,0 +1,34 @@
+{{- if and .Values.global.ingress.enabled (eq .Values.global.ingress.ingressClassName "nginx") }}
+
+{{- /*
+Ingress: ICN
+*/ -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-icn
+  annotations:
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/secure-backends: "true"
+    nginx.ingress.kubernetes.io/session-cookie-name: route
+    nginx.ingress.kubernetes.io/session-cookie-hash: sha1
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+    {{- if .Values.global.ingress.sslCiphers }}
+    nginx.ingress.kubernetes.io/ssl-ciphers: {{ .Values.global.ingress.sslCiphers | quote }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.global.ingress.ingressClassName }}
+  rules:
+  - host: "{{ .Release.Name}}-icn.{{ .Values.global.ingressDomain }}"
+    http:
+      paths:
+      - backend:
+          service:
+            name: {{ .Release.Name }}-navigator-svc
+            port:
+              number: 9443
+        path: /
+        pathType: Prefix
+{{- end }}

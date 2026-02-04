@@ -1,0 +1,131 @@
+{{ if .Values.logManager.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-log-manager
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: {{ .Release.Name }}-log-manager
+  template:
+    metadata:
+      labels:
+        name: {{ .Release.Name }}-log-manager
+    spec:
+      serviceAccountName: {{ .Release.Name }}-kubectl-get-pods
+      imagePullSecrets:
+      {{ include "adore.imagePullSecrets" $ | nindent 6 }}
+      containers:
+      - name: log-manager
+        image: {{ include "icp4a.operator-image" $ }}
+        imagePullPolicy: {{ .Values.operator.image.pullPolicy }}
+        securityContext:
+          runAsUser: 50001
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          capabilities:
+            drop:
+            - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - mountPath: /logs/cpe-logstore
+          name: cpe-logstore
+        {{/*
+          # Beginning with CP4BA 21.0.3, the logs in directory /logs/cpe-fnlogstore are managed in directories with fixed names.
+          # Example: /opt/ibm/wlp/usr/servers/defaultServer/FileNet/adore-cpe01
+          # Therefore it is not required anymore to cleanup Pod related directories (such as 'adore-cpe-deploy-f794d4c67-74sh4')
+          # NOTICE: This only applies to cpe-fnlogstore, not to other log paths!
+        */}}
+        {{- if .Values.icn.enabled }}
+        - mountPath: /logs/icn-logstore
+          name: icn-logstore
+        - mountPath: /logs/icn-vw-logstore
+          name: icn-vw-logstore
+        {{- end }}
+        {{- if .Values.graphql.enabled }}
+        - mountPath: /logs/graphql-logstore
+          name: graphql-logstore
+        {{- end }}
+        {{- if .Values.iccsap.enabled }}
+        - mountPath: /logs/iccsap-logstore
+          name: iccsap-logstore
+        {{- end }}
+        {{- if .Values.css.enabled }}
+        - mountPath: /logs/css-logstore
+          name: css-logstore
+        {{- end }}
+        env:
+        - name: DELETE_INTERVAL_SECONDS
+          value: "{{ .Values.logManager.deleteIntervalSeconds }}"
+        - name: DELETE_AFTER_SECONDS
+          value: "{{ .Values.logManager.deleteAfterSeconds }}"
+        - name: ICN_ENABLED
+          value: "{{ .Values.icn.enabled }}"
+        command:
+        - /bin/bash
+        - -c
+        - |
+          {{- .Files.Get "scripts/log_manager.sh" | nindent 14 }}
+      restartPolicy: Always
+      volumes:
+      - name: cpe-logstore
+        persistentVolumeClaim:
+          {{- if eq .Values.storage.mode "existing" }}
+          claimName: {{ .Values.storage.existingClaims.cpeLogstore }}
+          {{- else }}
+          claimName: {{ .Release.Name }}-{{ .Release.Namespace }}-cpe-logstore
+          {{- end }}
+      - name: cpe-fnlogstore
+        persistentVolumeClaim:
+          {{- if eq .Values.storage.mode "existing" }}
+          claimName: {{ .Values.storage.existingClaims.cpeFnlogstore }}
+          {{- else }}
+          claimName: {{ .Release.Name }}-{{ .Release.Namespace }}-cpe-fnlogstore
+          {{- end }}
+      {{ if .Values.icn.enabled }}
+      - name: icn-logstore
+        persistentVolumeClaim:
+          {{- if eq .Values.storage.mode "existing" }}
+          claimName: {{ .Values.storage.existingClaims.icnLogstore }}
+          {{- else }}
+          claimName: {{ .Release.Name }}-{{ .Release.Namespace }}-icn-logstore
+          {{- end }}
+      - name: icn-vw-logstore
+        persistentVolumeClaim:
+          {{- if eq .Values.storage.mode "existing" }}
+          claimName: {{ .Values.storage.existingClaims.icnVwLogstore }}
+          {{- else }}
+          claimName: {{ .Release.Name }}-{{ .Release.Namespace }}-icn-vw-logstore
+          {{- end }}
+      {{ end }}
+      {{ if .Values.graphql.enabled }}
+      - name: graphql-logstore
+        persistentVolumeClaim:
+          {{- if eq .Values.storage.mode "existing" }}
+          claimName: {{ .Values.storage.existingClaims.graphqlLogstore }}
+          {{- else }}
+          claimName: {{ .Release.Name }}-{{ .Release.Namespace }}-graphql-logstore
+          {{- end }}
+      {{ end }}
+      {{ if .Values.iccsap.enabled }}
+      - name: iccsap-logstore
+        persistentVolumeClaim:
+          {{- if eq .Values.storage.mode "existing" }}
+          claimName: {{ .Values.storage.existingClaims.iccsapLogstore }}
+          {{- else }}
+          claimName: {{ .Release.Name }}-{{ .Release.Namespace }}-iccsap-logstore
+          {{- end }}
+      {{ end }}
+      {{ if .Values.css.enabled }}
+      - name: css-logstore
+        persistentVolumeClaim:
+          {{- if eq .Values.storage.mode "existing" }}
+          claimName: {{ .Values.storage.existingClaims.cssLogstore }}
+          {{- else }}
+          claimName: {{ .Release.Name }}-{{ .Release.Namespace }}-css-logstore
+          {{- end }}
+      {{ end }}
+{{ end }}
+
