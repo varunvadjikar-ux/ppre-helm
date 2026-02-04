@@ -1,2 +1,2 @@
-# ppre-helm
-used for ppre containers deployment
+# adore-helm
+helm chart for agcs-adore FileNet installation

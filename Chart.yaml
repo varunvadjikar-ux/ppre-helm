@@ -1,0 +1,10 @@
+apiVersion: v2
+name: adore
+description: ADORE platform
+type: application
+version: 0.0.0
+appVersion: 24.0.0
+dependencies:
+  - name: icp4a
+    repository: "file://charts/icp4a"
+    alias: icp4a
