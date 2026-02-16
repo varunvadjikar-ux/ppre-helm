@@ -1,1 +1,115 @@
+{{- if and .Values.global.ingress.enabled (eq .Values.global.ingress.ingressClassName "alb") }}
 
+{{- /*
+Ingress: CPE for API access (Sticky Sessions disabled)
+*/ -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-cpe
+  annotations:
+    alb.ingress.kubernetes.io/certificate-arn: {{ .Values.global.ingress.alb.certificateArn }}
+    {{- if .Values.global.ingress.alb.subnetIds }}
+    alb.ingress.kubernetes.io/subnets: {{ .Values.global.ingress.alb.subnetIds }}
+    {{- end }}
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80},{"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/backend-protocol: HTTPS
+    {{- if .Values.global.ingress.alb.groupName }}
+    alb.ingress.kubernetes.io/group.name: {{ .Values.global.ingress.alb.groupName }}
+    {{- else }}
+    alb.ingress.kubernetes.io/group.name: {{ .Release.Name }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.global.ingress.ingressClassName }}
+  rules:
+  - host: "{{ .Release.Name}}-cpe.{{ .Values.global.ingressDomain }}"
+    http:
+      paths:
+      - backend:
+          service:
+            name: {{ .Release.Name }}-cpe-svc
+            port:
+              number: 9443
+        path: /
+        pathType: Prefix
+---
+
+
+{{- /*
+Ingress: CPE ACCE (Sticky Sessions enabled)
+*/ -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-acce
+  annotations:
+    alb.ingress.kubernetes.io/certificate-arn: {{ .Values.global.ingress.alb.certificateArn }}
+    {{- if .Values.global.ingress.alb.subnetIds }}
+    alb.ingress.kubernetes.io/subnets: {{ .Values.global.ingress.alb.subnetIds }}
+    {{- end }}
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80},{"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/backend-protocol: HTTPS
+    alb.ingress.kubernetes.io/target-group-attributes: stickiness.enabled=true,stickiness.lb_cookie.duration_seconds=3600
+    {{- if .Values.global.ingress.alb.groupName }}
+    alb.ingress.kubernetes.io/group.name: {{ .Values.global.ingress.alb.groupName }}
+    {{- else }}
+    alb.ingress.kubernetes.io/group.name: {{ .Release.Name }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.global.ingress.ingressClassName }}
+  rules:
+  - host: "{{ .Release.Name}}-acce.{{ .Values.global.ingressDomain }}"
+    http:
+      paths:
+      - backend:
+          service:
+            name: {{ .Release.Name }}-cpe-svc
+            port:
+              number: 9443
+        path: /
+        pathType: Prefix
+---
+
+{{- /*
+Ingress: CPE Prometheus
+*/ -}}
+{{- if .Values.cpe.monitoring.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-cpe-prom
+  annotations:
+    alb.ingress.kubernetes.io/certificate-arn: {{ .Values.global.ingress.alb.certificateArn }}
+    {{- if .Values.global.ingress.alb.subnetIds }}
+    alb.ingress.kubernetes.io/subnets: {{ .Values.global.ingress.alb.subnetIds }}
+    {{- end }}
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80},{"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/backend-protocol: HTTPS
+    alb.ingress.kubernetes.io/target-group-attributes: stickiness.enabled=true,stickiness.lb_cookie.duration_seconds=3600
+    {{- if .Values.global.ingress.alb.groupName }}
+    alb.ingress.kubernetes.io/group.name: {{ .Values.global.ingress.alb.groupName }}
+    {{- else }}
+    alb.ingress.kubernetes.io/group.name: {{ .Release.Name }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.global.ingress.ingressClassName }}
+  rules:
+  - host: "{{ .Release.Name}}-cpe-prom.{{ .Values.global.ingressDomain }}"
+    http:
+      paths:
+      - backend:
+          service:
+            name: {{ .Release.Name }}-cpe-svc
+            port:
+              number: 9103
+        path: /
+        pathType: Prefix
+{{- end }}
+{{- end }}
