@@ -1,0 +1,9 @@
+# Required for connections to Allianz LDAP
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Release.Name }}-cert-allianz-infra-ca-6
+type: Opaque
+stringData:
+  tls.crt: |
+{{ .Files.Get "certificates/infraca6.pem" | indent 4 }}

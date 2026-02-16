@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Release.Name }}-cert-digicert-g2
+type: Opaque
+stringData:
+  tls.crt: |
+{{ .Files.Get "certificates/DigiCertGlobalRootG2.pem" | indent 4 }}

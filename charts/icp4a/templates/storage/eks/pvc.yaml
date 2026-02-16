@@ -1,0 +1,64 @@
+{{- $root := . -}}
+{{ if eq .Values.storage.mode "managed" }}
+{{ if eq .Values.global.clusterType "eks" }}
+
+{{/* ------------------------------------------- */}}
+{{/* MULTIPLE VOLUMES FOR FNCM COMPONENTS        */}}
+{{/* ------------------------------------------- */}}
+
+{{/* Use a range loop to create PVs and PVCs for each element in the volume list */}}
+{{/* (How to pass lists from helpers.tpl to a template: https://github.com/helm/helm/issues/9379#issuecomment-806249668) */}}
+{{ range include "icp4a.volume-list" $ | split ","  }}
+{{- if $root.Values.storage.managedClaims.efsFsId }}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ $root.Release.Name }}-{{ $root.Release.Namespace }}-{{ . }}
+  annotations:
+    {{- if not $root.Values.storage.deleteManagedVolumesOnUninstall }}
+    helm.sh/resource-policy: keep
+    {{- end }}
+  labels:
+    app.kubernetes.io/instance: {{ $root.Release.Name }}
+spec:
+  capacity:
+    storage: {{ $root.Values.storage.managedClaims.volumeSize }}
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: "{{ $root.Values.storage.managedClaims.efsClass }}"
+  claimRef:
+    name: {{ $root.Release.Name }}-{{ $root.Release.Namespace }}-{{ . }}
+    namespace: {{  $root.Release.Namespace }}
+  csi:
+    driver: efs.csi.aws.com
+    volumeHandle: "{{ $root.Values.storage.managedClaims.efsFsId }}:{{ $root.Values.storage.managedClaims.efsRootDir }}{{ $root.Release.Name }}/{{ . }}"
+{{- end }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $root.Release.Name }}-{{ $root.Release.Namespace }}-{{ . }}
+  annotations:
+    {{- if not $root.Values.storage.deleteManagedVolumesOnUninstall }}
+    helm.sh/resource-policy: keep
+    {{- end }}
+  labels:
+    app.kubernetes.io/instance: {{ $root.Release.Name }}
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: "{{ $root.Values.storage.managedClaims.efsClass }}"
+  resources:
+    requests:
+      storage: {{ $root.Values.storage.managedClaims.volumeSize }}
+{{- if $root.Values.storage.managedClaims.efsFsId }}
+  volumeName: {{ $root.Release.Name }}-{{ $root.Release.Namespace }}-{{ . }}
+{{- end }}
+{{ end }}
+
+
+{{ end }}
+{{ end }}
