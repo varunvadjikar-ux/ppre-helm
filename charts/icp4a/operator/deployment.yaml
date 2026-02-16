@@ -1,1 +1,167 @@
+###############################################################################
+#
+# Licensed Materials - Property of IBM
+#
+# (C) Copyright IBM Corp. 2022. All Rights Reserved.
+#
+# US Government Users Restricted Rights - Use, duplication or
+# disclosure restricted by GSA ADP Schedule Contract with IBM Corp.
+#
+###############################################################################
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-ibm-fncm-operator
+  labels:
+    app.kubernetes.io/instance: ibm-fncm
+    app.kubernetes.io/managed-by: ibm-fncm
+    app.kubernetes.io/name: ibm-fncm
+    release: {{ .Chart.AppVersion }}
+spec:
+  replicas: {{ .Values.operator.replicas }}
+  selector:
+    matchLabels:
+      name: ibm-fncm-operator
+  template:
+    metadata:
+      labels:
+        name: ibm-fncm-operator
+        app.kubernetes.io/instance: ibm-fncm
+        app.kubernetes.io/managed-by: ibm-fncm
+        app.kubernetes.io/name: ibm-fncm
+        com.ibm.fncm.networking/egress-deny-all: "true"
+        com.ibm.fncm.networking/egress-allow-same-namespace: "true"
+        com.ibm.fncm.networking/egress-allow-k8s-services: "true"
+        com.ibm.fncm.networking/egress-allow-all: "true"
+        com.ibm.fncm.networking/egress-allow-ldap: "true"
+        com.ibm.fncm.ecm.networking/egress-allow-db: "true"
+        release: {{ .Chart.AppVersion }}
+      annotations:
+        productID: "5a55ee68b1e74ddaa9965b1a2d60cb10"
+        productName: "IBM FileNet Content Manager | IBM Content Foundation"
+        productVersion: {{ .Chart.AppVersion | quote }}
+        productChargedContainers: ""
+        productMetric: "VIRTUAL_PROCESSOR_CORE"
+    spec:
+      hostNetwork: false
+      hostPID: false
+      hostIPC: false
+      securityContext:
+        runAsNonRoot: true
+      serviceAccountName: {{ .Release.Name }}-ibm-fncm-operator
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/arch
+                operator: In
+                values:
+                - amd64
+                - s390x
+                - ppc64le
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 3
+            preference:
+              matchExpressions:
+              - key: kubernetes.io/arch
+                operator: In
+                values:
+                - "amd64"
+                - "s390x"
+                - "ppc64le"
+      initContainers:
+        - name: folder-prepare-container
+          image: {{ include "icp4a.operator-image" $ }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+              - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: license-folder-pvc
+              mountPath: /license-folder
+            - name: ansible-folder-pvc
+              mountPath: /ansible-folder
+            - name: tmp-folder-pvc
+              mountPath: /tmp-folder
+            - name: log-folder-pvc
+              mountPath: /log-folder
+            - name: ibm-folder-pvc
+              mountPath: /ibm-folder
+          command:
+            - "/bin/sh"
+            - "-ecx"
+            - >
+              rm -rf /license-folder/* && rm -rf /tmp-folder/* && rm -rf /ansible-folder/* && rm -rf /log-folder/* && rm -rf /ibm-folder/* &&
+              cp -rp /licenses/* /license-folder && 
+              mkdir -p /ansible-folder/.ansible &&
+              cp -rp /opt/ansible/* /ansible-folder &&
+              cp -rp /opt/ansible/.ansible/* /ansible-folder/.ansible &&
+              cp -rp /opt/ibm/* /ibm-folder
+      containers:
+        - name: operator
+          image: {{ include "icp4a.operator-image" $ }}
+          imagePullPolicy: "{{ .Values.operator.image.pullPolicy }}"
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+              - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+          {{ toYaml .Values.operator.resources | nindent 12 }}
+          args:
+          - '--zap-encoder=console'
+          env:
+            - name: WATCH_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: OPERATOR_NAME
+              value: "ibm-fncm-operator"
+            - name: MAX_CONCURRENT_RECONCILES_ICP4ACLUSTER_ICP4A_IBM_COM
+              value: "10"
+            - name: ANSIBLE_GATHERING
+              value: smart
+            - name: fncm_license
+              value: "accept"
+            # Passing release name to be used by customized Ansible templates
+            - name: HELM_RELEASE_NAME
+              value: {{ .Release.Name | quote }}
+          volumeMounts:
+            - name: license-folder-pvc
+              mountPath: /licenses
+            - name: ansible-folder-pvc
+              mountPath: /opt/ansible
+            - name: tmp-folder-pvc
+              mountPath: /tmp
+            - name: log-folder-pvc
+              mountPath: /logs
+            - name: ibm-folder-pvc
+              mountPath: /opt/ibm
+      imagePullSecrets:
+      {{ include "adore.imagePullSecrets" $ | nindent 6 }}
+      volumes:
+        - name: license-folder-pvc
+          emptyDir: {}
+        - name: tmp-folder-pvc
+          emptyDir: {}
+        - name: ansible-folder-pvc
+          emptyDir: {}
+        - name: log-folder-pvc
+          emptyDir: {}
+        - name: ibm-folder-pvc
+          emptyDir: {}
 
