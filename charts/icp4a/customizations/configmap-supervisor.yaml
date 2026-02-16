@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-supervisor-config
+data:
+  monitoring.conf: |-
+    [program:monitoring]
+    command=/etc/collectd/config_collectd.sh
+    stdout_logfile_maxbytes=0
+    stderr_logfile={{ .Values.loggingCustomization.collectdStderr }}
+    stderr_logfile_maxbytes=0
+    stdout_logfile={{ .Values.loggingCustomization.collectdStdout }}
+    autorestart=unexpected
+    exitcodes=0
+    startsecs=0
+  logging.conf: |-
+    [program:logger]
+    command=/home/start-filebeat.sh
+    {{- if .Values.loggingCustomization.filebeatEnabled }}
+    autostart=true
+    {{- else }}
+    autostart=false
+    {{- end }}
+    stdout_logfile=/dev/stdout
+    stdout_logfile_maxbytes=0
+    stderr_logfile={{ .Values.loggingCustomization.filebeatStdout }}
+    stderr_logfile_maxbytes=0
+    autorestart=unexpected
+    exitcodes=0
+    startsecs=0
