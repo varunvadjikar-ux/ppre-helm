@@ -63,11 +63,12 @@ global:
 
   existingSecrets:
     # -- See IBM docs: https://www.ibm.com/docs/SSYHZ8_20.0.x/com.ibm.dba.install/op_topics/tsk_fncm_secrets.html
-    ibmFncm: "ppre-dms-ibm-fncm"
+    ibmFncm: "ppre-dms-d-fngcd"
     # -- See IBM docs: https://www.ibm.com/docs/en/cloud-paks/cp-biz-automation/20.0.x?topic=piban-creating-secrets-protect-sensitive-business-automation-navigator-configuration-data
-    ibmBan: "ppre-dms-ibm-ban"
+    ibmBan: "ppre-dms-d-icn"
     # -- See IBM docs: https://www.ibm.com/docs/en/cloud-paks/cp-biz-automation/20.0.x?topic=parameters-ldap-configuration
-    ldapBind: "adore-ldap-bind"
+    ldapBind: "ppre-dms-d-ldap-bind"
+     ldapBind: "ppre-dms-d-ldap-bind"
     #ibmIer: "adore-ibm-ier"
     # -- A Kubernetes Secret containing the entries of all of the following Secrets: `ibmFncm`, `ibmBan`, `ldapBind`, `cisl`, `licenseServiceBucket` 
     allInOne: ""
@@ -82,7 +83,7 @@ global:
     # -- Secret containing the Root CA. If unset, the Operator will created a self-signed certificate (see: https://www.ibm.com/docs/en/cloud-paks/cp-biz-automation/20.0.x?topic=certificates-providing-root-ca-certificate)
     rootCa: ""
     # -- Secret containing the full certificate chain of the targeted db2 database, incl. the server certificate (see: https://www.ibm.com/docs/en/filenet-p8-platform/5.5.x?topic=pppd-creating-secrets-protect-sensitive-db2-ssl-configuration-data)
-    db2Ssl: "adore-db2-cert"///need to cfeate secret on cluster
+    db2Ssl: "adore-db2-cert"
     # -- Additional certificates all ICP4A components shall trust
     trustedCertificates: []
 
@@ -120,7 +121,7 @@ global:
     adUserFilter: (&(objectClass=person)(|(cn=%v)(mail=%v)))
     ldapUserNameAttribute: person:cn
 
-  - ldapId: "wwg00m"
+  - ldapId: "wwg00"
     ldapBaseDn: "DC=wwg00m,DC=rootdom,DC=net"
     ldapGroupBaseDn: "DC=wwg00m,DC=rootdom,DC=net"
     ldapGroupMemberIdMap: groupofnames:member
