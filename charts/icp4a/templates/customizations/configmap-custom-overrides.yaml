@@ -13,39 +13,3 @@ data:
             securityIntegrationEnabled="false"
         />
     </server>
-  oidc-client.xml: |-
-    <?xml version="1.0" encoding="UTF-8"?>
-    <server>
-        <featureManager>
-            <feature>appSecurity-3.0</feature>
-            <feature>openidConnectClient-1.0</feature>
-            <feature>transportSecurity-1.0</feature>
-        </featureManager>
-        <authFilter id="icn-oidc">
-            <requestUrl id="icnPattern" urlPattern={{ .Values.oidcClient.urlPattern | default "/navigator" | quote }} matchType="contains"/>
-            {{- if .Values.oidcClient.hostname }}
-            <host id="custom-dns" matchType="equals" name={{ .Values.oidcClient.hostname | quote }}/>
-            {{- end }}
-        </authFilter>
-        <openidConnectClient id={{ .Values.oidcClient.id | default .Release.Name | quote }}
-            clientId={{ .Values.oidcClient.clientId | quote }}
-            clientSecret={{ .Values.oidcClient.clientSecret | quote }}
-            discoveryEndpoint={{ .Values.oidcClient.discoveryEndpoint | quote }}
-            authorizationEndpointUrl={{ .Values.oidcClient.authEndpoint | quote }}
-            tokenEndpointUrl={{ .Values.oidcClient.tokenEndpoint | quote }}
-            issuerIdentifier={{ .Values.oidcClient.issuerIdentifier | quote }}
-            jwkEndpointUrl={{ .Values.oidcClient.jwkEndpoint | quote }}
-            userInfoEndpointUrl={{ .Values.oidcClient.userInfoEndpoint | quote }}
-            scope="openid email profile"
-            responseType="code"
-            inboundPropagation="supported"
-            signatureAlgorithm="RS256"
-            userIdentifier="email"
-            mapIdentityToRegistryUser="true"
-            authFilterRef="icn-oidc"
-        />
-        {{- if .Values.oidcClient.allowFailOverToBasicAuth }}
-        <webAppSecurity allowFailOverToBasicAuth="true" allowAuthenticationFailOverToAuthMethod="BASIC"/>
-        {{- end }}
-    </server>
-

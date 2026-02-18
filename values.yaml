@@ -68,7 +68,6 @@ global:
     ibmBan: "ppre-dms-d-icn"
     # -- See IBM docs: https://www.ibm.com/docs/en/cloud-paks/cp-biz-automation/20.0.x?topic=parameters-ldap-configuration
     ldapBind: "ppre-dms-d-ldap-bind"
-     ldapBind: "ppre-dms-d-ldap-bind"
     #ibmIer: "adore-ibm-ier"
     # -- A Kubernetes Secret containing the entries of all of the following Secrets: `ibmFncm`, `ibmBan`, `ldapBind`, `cisl`, `licenseServiceBucket` 
     allInOne: ""
@@ -83,7 +82,7 @@ global:
     # -- Secret containing the Root CA. If unset, the Operator will created a self-signed certificate (see: https://www.ibm.com/docs/en/cloud-paks/cp-biz-automation/20.0.x?topic=certificates-providing-root-ca-certificate)
     rootCa: ""
     # -- Secret containing the full certificate chain of the targeted db2 database, incl. the server certificate (see: https://www.ibm.com/docs/en/filenet-p8-platform/5.5.x?topic=pppd-creating-secrets-protect-sensitive-db2-ssl-configuration-data)
-    db2Ssl: "adore-db2-cert"
+    db2Ssl: "ppre-dms-db2-cert"
     # -- Additional certificates all ICP4A components shall trust
     trustedCertificates: []
 
