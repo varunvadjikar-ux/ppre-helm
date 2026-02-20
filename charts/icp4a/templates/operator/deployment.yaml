@@ -152,7 +152,7 @@ spec:
             - name: ibm-folder-pvc
               mountPath: /opt/ibm
       imagePullSecrets:
-      {{ include "adore.imagePullSecrets" $ | nindent 6 }}
+      {{ include "ppre.imagePullSecrets" $ | nindent 6 }}
       volumes:
         - name: license-folder-pvc
           emptyDir: {}

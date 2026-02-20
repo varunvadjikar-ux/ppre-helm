@@ -15,7 +15,7 @@ spec:
     spec:
       serviceAccountName: {{ .Release.Name }}-kubectl-get-pods
       imagePullSecrets:
-      {{ include "adore.imagePullSecrets" $ | nindent 6 }}
+      {{ include "ppre.imagePullSecrets" $ | nindent 6 }}
       containers:
       - name: log-manager
         image: {{ include "icp4a.operator-image" $ }}

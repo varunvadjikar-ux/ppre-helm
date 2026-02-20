@@ -45,7 +45,7 @@ spec:
 
     image_pull_secrets: 
     - admin.registrykey
-    {{- include "adore.imagePullSecrets-no-keys" $ | nindent 4 }}
+    {{- include "ppre.imagePullSecrets-no-keys" $ | nindent 4 }}
 
     sc_image_repository: {{ include "icp4a.image-registry" $ }}
 
@@ -540,7 +540,7 @@ spec:
 
       {{- if .Values.global.secretManager.enabled }}
       image_pull_secrets:
-        name: adore-registry-asm
+        name: ppre-dms-aws-registry-asm
       {{- else if .Values.global.existingSecrets.imagePullSecret }}
       image_pull_secrets:
         name: {{ .Values.global.existingSecrets.imagePullSecret }}
@@ -712,7 +712,7 @@ spec:
 
       {{- if .Values.global.secretManager.enabled }}
       image_pull_secrets:
-        name: adore-registry-asm
+        name: ppre-dms-aws-registry-asm
       {{- else if .Values.global.existingSecrets.imagePullSecret }}
       image_pull_secrets:
         name: {{ .Values.global.existingSecrets.imagePullSecret }}
@@ -814,7 +814,7 @@ spec:
 
       {{- if .Values.global.secretManager.enabled }}
       image_pull_secrets:
-        name: adore-registry-asm
+        name: ppre-dms-aws-registry-asm
       {{- else if .Values.global.existingSecrets.imagePullSecret }}
       image_pull_secrets:
         name: {{ .Values.global.existingSecrets.imagePullSecret }}
@@ -965,7 +965,7 @@ spec:
 
       {{- if .Values.global.secretManager.enabled }}
     image_pull_secrets:
-      name: adore-registry-asm
+      name: ppre-dms-aws-registry-asm
       {{- else if .Values.global.existingSecrets.imagePullSecret }}
     image_pull_secrets:
       name: {{ .Values.global.existingSecrets.imagePullSecret }}
@@ -1061,7 +1061,7 @@ spec:
 
       {{- if .Values.global.secretManager.enabled }}
     image_pull_secrets:
-      name: adore-registry-asm
+      name: ppre-dms-aws-registry-asm
       {{- else if .Values.global.existingSecrets.imagePullSecret }}
     image_pull_secrets:
       name: {{ .Values.global.existingSecrets.imagePullSecret }}

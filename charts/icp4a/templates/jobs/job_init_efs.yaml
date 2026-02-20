@@ -60,7 +60,7 @@ spec:
         persistentVolumeClaim:
           claimName: {{ .Release.Name }}-efs-root
       imagePullSecrets:
-      {{ include "adore.imagePullSecrets" $ | nindent 6 }}
+      {{ include "ppre.imagePullSecrets" $ | nindent 6 }}
       containers:
       - name: init-efs
         image: {{ include "icp4a.operator-image" $ }}

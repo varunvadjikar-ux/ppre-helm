@@ -120,7 +120,7 @@ global:
     adUserFilter: (&(objectClass=person)(|(cn=%v)(mail=%v)))
     ldapUserNameAttribute: person:cn
 
-  - ldapId: "wwg00"
+  - ldapId: "wwg00m"
     ldapBaseDn: "DC=wwg00m,DC=rootdom,DC=net"
     ldapGroupBaseDn: "DC=wwg00m,DC=rootdom,DC=net"
     ldapGroupMemberIdMap: groupofnames:member
@@ -329,7 +329,7 @@ icp4a:
     tableSpace: ICNDB
     replicas: 1
     image:
-      repository: adore/navigator-sso
+      repository: adsr-7sc6s/adsr/navigator
       tag: 
       pullPolicy: IfNotPresent
     resources:

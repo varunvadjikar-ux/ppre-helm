@@ -20,7 +20,7 @@ spec:
       restartPolicy: Never
       terminationGracePeriodSeconds: 5
       imagePullSecrets:
-      {{ include "adore.imagePullSecrets" $ | nindent 6 }}
+      {{ include "ppre.imagePullSecrets" $ | nindent 6 }}
       securityContext:
         runAsUser: 50001
       containers:

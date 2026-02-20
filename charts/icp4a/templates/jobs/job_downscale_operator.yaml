@@ -12,7 +12,7 @@ spec:
       restartPolicy: Never
       terminationGracePeriodSeconds: 5
       imagePullSecrets:
-      {{ include "adore.imagePullSecrets" $ | nindent 6 }}
+      {{ include "ppre.imagePullSecrets" $ | nindent 6 }}
       containers:
       - name: {{ .Release.Name }}-downscale-operator
         image: {{ include "icp4a.operator-image" $ }}
