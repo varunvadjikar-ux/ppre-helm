@@ -59,7 +59,7 @@ global:
     icnDatabaseSecretName: ""
     ierSecretName: ""
     imagePullSecretName: ""
-    refreshInterval: "5m"
+    refreshInterval: "2m"
 
   existingSecrets:
     # -- See IBM docs: https://www.ibm.com/docs/SSYHZ8_20.0.x/com.ibm.dba.install/op_topics/tsk_fncm_secrets.html

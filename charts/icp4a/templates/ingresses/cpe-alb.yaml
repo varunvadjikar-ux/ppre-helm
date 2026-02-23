@@ -1,5 +1,5 @@
-{{- if and .Values.global.ingress.enabled (eq .Values.global.ingress.ingressClassName "alb") }}
-
+{{- if and .Values.global.ingress.enabled (and .Values.global.ingress.ingressStyle.multiNamespaceIngress.enabled (eq .Values.global.ingress.ingressClassName "alb")) }}
+ 
 {{- /*
 Ingress: CPE for API access (Sticky Sessions disabled)
 */ -}}
@@ -36,8 +36,8 @@ spec:
         path: /
         pathType: Prefix
 ---
-
-
+ 
+ 
 {{- /*
 Ingress: CPE ACCE (Sticky Sessions enabled)
 */ -}}
@@ -74,7 +74,7 @@ spec:
         path: /
         pathType: Prefix
 ---
-
+ 
 {{- /*
 Ingress: CPE Prometheus
 */ -}}

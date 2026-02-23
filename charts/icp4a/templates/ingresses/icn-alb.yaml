@@ -1,5 +1,4 @@
-{{- if and .Values.global.ingress.enabled (eq .Values.global.ingress.ingressClassName "alb") }}
-
+{{- if and .Values.global.ingress.enabled (and .Values.global.ingress.ingressStyle.multiNamespaceIngress.enabled (eq .Values.global.ingress.ingressClassName "alb")) .Values.icn.enabled }}
 {{- /*
 Ingress: ICN on ALB
 */ -}}
