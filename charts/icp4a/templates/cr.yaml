@@ -540,7 +540,7 @@ spec:
 
       {{- if .Values.global.secretManager.enabled }}
       image_pull_secrets:
-        name: ppre-dms-aws-registry-asm
+        name: ppre-aws-registry-asm
       {{- else if .Values.global.existingSecrets.imagePullSecret }}
       image_pull_secrets:
         name: {{ .Values.global.existingSecrets.imagePullSecret }}
@@ -712,7 +712,7 @@ spec:
 
       {{- if .Values.global.secretManager.enabled }}
       image_pull_secrets:
-        name: ppre-dms-aws-registry-asm
+        name: ppre-aws-registry-asm
       {{- else if .Values.global.existingSecrets.imagePullSecret }}
       image_pull_secrets:
         name: {{ .Values.global.existingSecrets.imagePullSecret }}
@@ -814,7 +814,7 @@ spec:
 
       {{- if .Values.global.secretManager.enabled }}
       image_pull_secrets:
-        name: ppre-dms-aws-registry-asm
+        name: ppre-aws-registry-asm
       {{- else if .Values.global.existingSecrets.imagePullSecret }}
       image_pull_secrets:
         name: {{ .Values.global.existingSecrets.imagePullSecret }}
@@ -858,9 +858,9 @@ spec:
     replica_count: {{ .Values.icn.replicas | int }}
 
     image:
-      repository: {{ include "icp4a.icn-image-repo" $ }}
-      tag: {{ include "icp4a.icn-image-tag" $ }}
-      pull_policy: {{ .Values.icn.image.pullPolicy }}
+      pull_policy: IfNotPresent
+      repository: registry.regional.devops-services.ew3.aws.aztec.cloud.allianz/adsr-7sc6s/adsr/navigator
+      tag: 24.0.0
 
     log:
       format: json
@@ -900,7 +900,7 @@ spec:
       jvm_initial_heap_percentage: 40
       jvm_max_heap_percentage: 66
       jvm_customize_options: "DELIM=;-Dcom.sun.jndi.ldap.connect.pool.timeout=30000;-Dcom.sun.jndi.ldap.connect.pool.protocol=plain ssl;-DFileNet.WSI.AutoDetectLTPAToken=true"
-      icn_jndids_name: ECMClientDS
+      icn_jndids_name: 
       icn_schema: {{ .Values.icn.dbSchema }}
       icn_table_space: {{ .Values.icn.tableSpace }}
       allow_remote_plugins_via_http: false
@@ -965,7 +965,7 @@ spec:
 
       {{- if .Values.global.secretManager.enabled }}
     image_pull_secrets:
-      name: ppre-dms-aws-registry-asm
+      name: ppre-aws-registry-asm
       {{- else if .Values.global.existingSecrets.imagePullSecret }}
     image_pull_secrets:
       name: {{ .Values.global.existingSecrets.imagePullSecret }}
@@ -1061,7 +1061,7 @@ spec:
 
       {{- if .Values.global.secretManager.enabled }}
     image_pull_secrets:
-      name: ppre-dms-aws-registry-asm
+      name: ppre-aws-registry-asm
       {{- else if .Values.global.existingSecrets.imagePullSecret }}
     image_pull_secrets:
       name: {{ .Values.global.existingSecrets.imagePullSecret }}

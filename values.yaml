@@ -57,17 +57,16 @@ global:
     ldapBindSecretName: ""
     gcdDatabaseSecretName: ""
     icnDatabaseSecretName: ""
-    ierSecretName: ""
     imagePullSecretName: ""
     refreshInterval: "2m"
 
   existingSecrets:
     # -- See IBM docs: https://www.ibm.com/docs/SSYHZ8_20.0.x/com.ibm.dba.install/op_topics/tsk_fncm_secrets.html
-    ibmFncm: "ppre-dms-d-fngcd"
+    ibmFncm: "ppre-ibm-fncm"
     # -- See IBM docs: https://www.ibm.com/docs/en/cloud-paks/cp-biz-automation/20.0.x?topic=piban-creating-secrets-protect-sensitive-business-automation-navigator-configuration-data
-    ibmBan: "ppre-dms-d-icn"
+    ibmBan: "ppre-ibm-ban"
     # -- See IBM docs: https://www.ibm.com/docs/en/cloud-paks/cp-biz-automation/20.0.x?topic=parameters-ldap-configuration
-    ldapBind: "ppre-dms-d-ldap-bind"
+    ldapBind: "ppre-ldap-bind"
     #ibmIer: "adore-ibm-ier"
     # -- A Kubernetes Secret containing the entries of all of the following Secrets: `ibmFncm`, `ibmBan`, `ldapBind`, `cisl`, `licenseServiceBucket` 
     allInOne: ""
@@ -82,7 +81,7 @@ global:
     # -- Secret containing the Root CA. If unset, the Operator will created a self-signed certificate (see: https://www.ibm.com/docs/en/cloud-paks/cp-biz-automation/20.0.x?topic=certificates-providing-root-ca-certificate)
     rootCa: ""
     # -- Secret containing the full certificate chain of the targeted db2 database, incl. the server certificate (see: https://www.ibm.com/docs/en/filenet-p8-platform/5.5.x?topic=pppd-creating-secrets-protect-sensitive-db2-ssl-configuration-data)
-    db2Ssl: "ppre-dms-db2-cert"
+    db2Ssl: "ppre-db2-cert"
     # -- Additional certificates all ICP4A components shall trust
     trustedCertificates: []
 
@@ -208,7 +207,7 @@ global:
 
 icp4a:
 
-  globalImageTag: "25.0.0"
+  globalImageTag: "24.0.0"
 
   disableReadOnlyRootFilesystem: true
 
@@ -237,7 +236,7 @@ icp4a:
       # -- Generic size for all volumes if created by the chart (also required for clusterType 'eks', but EFS will not care about the limit)
       volumeSize: 10Gi
       # -- If empty, the chart will create a properly configured storage class by default
-      efsClass: "ppre-dms-efs-sc"
+      efsClass: "ppre-efs-sc"
       # -- File System ID of AWS EFS Storage (applies to clusterType 'eks' only)
       efsFsId: ""
       # -- Root directory containing all subdirectories which are mounted as individual volumes (must contain a trailing slash if value is not '/' anyway)
@@ -428,7 +427,7 @@ icp4a:
       enabled: true
 
   iccsap:
-    enabled: false
+    enabled: true
     replicas: 1
     image:
       repository: adsr/iccsap
@@ -451,17 +450,17 @@ icp4a:
     logging:
       enabled: true
 
-    #sapLibraries:
+    sapLibraries:
       # -- Mode 'download' gets drivers from a specified. Mode 'container' uses a pre-built container.
-     # provisioningMode: container
-     # container:
-    #    image:
-     #     repository: adsr/jdbc-driver
-      #    tag: postgresql-42.2.18
-     #     pullPolicy: IfNotPresent
-     # download:
+      provisioningMode: container
+      container:
+        image:
+         repository: adsr/jdbc-driver
+         tag: postgresql-42.2.18
+         pullPolicy: IfNotPresent
+      download:
     #    # --- URL to download the SAP libraries from
-      #  url: ""
+        url: ""
   
   ier:
     enabled: false
