@@ -324,8 +324,8 @@ icp4a:
   
   icn:
     enabled: true
-    dbSchema: ICN1
-    tableSpace: ICNTS
+    dbSchema: ICNDB
+    tableSpace: ICNDB
     replicas: 1
     image:
       repository: adsr-7sc6s/adsr/navigator
