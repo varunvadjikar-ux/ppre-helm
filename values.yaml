@@ -5,7 +5,7 @@
 
 global:
 
-  firstInstallation: false
+  firstInstallation: true
 
   # -- Image Registry to be used for all workloads. If unset, registry will be assembled from aws.accountId and aws.region
   imageRegistry: "registry.regional.devops-services.ew3.aws.aztec.cloud.allianz/adsr-7sc6s"
