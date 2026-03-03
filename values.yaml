@@ -5,10 +5,10 @@
 
 global:
 
-  firstInstallation: true
+  firstInstallation: false
 
   # -- Image Registry to be used for all workloads. If unset, registry will be assembled from aws.accountId and aws.region
-  imageRegistry: "registry.regional.devops-services.ew3.aws.aztec.cloud.allianz/adsr-7sc6s"
+  imageRegistry: "registry.regional.devops-services.ec1.aws.aztec.cloud.allianz/adsr-7sc6s"
 
   # -- Parameters specific to deployments on AWS EKS clusters
   aws:
@@ -295,7 +295,7 @@ icp4a:
     replicas: 1
     image:
       repository: adsr/cpe
-      tag: 
+      tag: 24.0.0
       pullPolicy: IfNotPresent
     resources:
       requests:
@@ -328,17 +328,17 @@ icp4a:
     tableSpace: ICNDB
     replicas: 1
     image:
-      repository: adsr-7sc6s/adsr/navigator
-      tag: 
+      repository: adsr/navigator
+      tag: 24.0.0-IF004
       pullPolicy: IfNotPresent
     resources:
       requests:
         cpu: 1
-        memory: 3072Mi
+        memory: 4Gi
         ephemeralStorage: 2.5Gi
       limits:
         cpu: 1
-        memory: 3072Mi
+        memory: 5Gi
         ephemeralStorage: 2.5Gi
     auto_scaling:
       enabled: false
@@ -384,7 +384,7 @@ icp4a:
     replicas: 1
     image:
       repository: adsr/css
-      tag:
+      tag: ga-560-p8css-la514
       pullPolicy: IfNotPresent
     resources:
       requests:
