@@ -897,8 +897,8 @@ spec:
 
     icn_production_setting:
       timezone: CET
-      jvm_initial_heap_percentage: 40
-      jvm_max_heap_percentage: 66
+      jvm_initial_heap_percentage: 20
+      jvm_max_heap_percentage: 40
       jvm_customize_options: "DELIM=;-Dcom.sun.jndi.ldap.connect.pool.timeout=30000;-Dcom.sun.jndi.ldap.connect.pool.protocol=plain ssl;-DFileNet.WSI.AutoDetectLTPAToken=true"
       icn_jndids_name: 
       icn_schema: {{ .Values.icn.dbSchema }}
@@ -952,7 +952,7 @@ spec:
       startup:
         initial_delay_seconds: 120
         period_seconds: 10
-        timeout_seconds: 10
+        timeout_seconds: 120
         failure_threshold: 6
       readiness:
         period_seconds: 10
@@ -960,8 +960,8 @@ spec:
         failure_threshold: 6
       liveness:
         period_seconds: 10
-        timeout_seconds: 5
-        failure_threshold: 6
+        timeout_seconds: 120
+        failure_threshold: 10
 
       {{- if .Values.global.secretManager.enabled }}
     image_pull_secrets:
