@@ -84,6 +84,7 @@ spec:
     - {{ .Release.Name }}-cert-aws-s3
     - {{ .Release.Name }}-cert-digicert-ca
     - {{ .Release.Name }}-cert-digicert-g2
+    - {{ .Release.Name }}-cert-aws-sts-fcp
     {{- range .Values.global.existingCertificates.trustedCertificates }}
     - {{ . }}
     {{- end }}
@@ -547,10 +548,11 @@ spec:
       {{- end }}
 
       ## This is only used to deploy CPE in AWS EKS Cluster, and it will create and mount aws-iam-token.
-      #aws_iam:
-      #  aws_iam_enable: true
-      #  audience: "sts.amazonaws.com"
-      #  expirationSeconds: 7200 
+      aws_iam:
+        aws_iam_enable: true
+        audience: "sts.amazonaws.com"
+        expirationSeconds: 7200 
+      
     {{ if .Values.tm.enabled }}
     ########################################################
     ## Start of configuration for Task Manager ##
