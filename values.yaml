@@ -113,7 +113,7 @@ global:
     ldapGroupMembershipSearchFilter: (|(&(objectclass=groupofnames)(member={0}))(&(objectclass=groupofuniquenames)(uniquemember={0})))
     ldapGroupNameAttribute: '*:cn'
     ldapHost: "gc-edi.srv.allianz"
-    ldapPort: 389
+    ldapPort: 636
     ldapSslEnabled: true
     adGroupFilter: (&(objectClass=group)(cn=%v))
     adUserFilter: (&(objectClass=person)(|(cn=%v)(mail=%v)))
