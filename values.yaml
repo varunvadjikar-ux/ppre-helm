@@ -135,7 +135,7 @@ global:
 
   db2Configuration:
     db2SslEnabled: true
-    db2preCheck: true
+    db2preCheck: false
     common:
       # -- Database host to be used for all databases (GCD, all Object Stores, ICN). Takes precedence over individually defined databaseHost parameters.
       databaseHost: ""
