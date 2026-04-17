@@ -114,7 +114,7 @@ spec:
   ldap_configuration:
     # 'quote' required as LDAP parameters may contain YAML special characters
     lc_selected_ldap_type: {{ .Values.global.ldapConfiguration.ldapType }}
-    lc_ldap_precheck: {{ .Values.global.ldapConfiguration.ldapPreCheck }}
+    lc_ldap_precheck: false
     lc_ldap_server: {{ .Values.global.ldapConfiguration.ldapHost }}
     lc_ldap_port: {{ .Values.global.ldapConfiguration.ldapPort | quote }}
     
@@ -901,7 +901,7 @@ spec:
       timezone: CET
       jvm_initial_heap_percentage: 20
       jvm_max_heap_percentage: 40
-      jvm_customize_options: "DELIM=;-Dcom.sun.jndi.ldap.connect.pool.timeout=30000;-Dcom.sun.jndi.ldap.connect.pool.protocol=plain ssl;-DFileNet.WSI.AutoDetectLTPAToken=true"
+      jvm_customize_options: "DELIM=;-Dcom.sun.jndi.ldap.connect.pool.timeout=30000;-Dcom.sun.jndi.ldap.connect.pool.protocol=plain ssl;-DFileNet.WSI.AutoDetectLTPAToken=true;-Dcom.sun.jndi.ldap.object.disableEndpointIdentification=true"
       icn_jndids_name: 
       icn_schema: {{ .Values.icn.dbSchema }}
       icn_table_space: {{ .Values.icn.tableSpace }}
