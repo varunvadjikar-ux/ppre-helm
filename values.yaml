@@ -5,7 +5,7 @@
 
 global:
 
-  firstInstallation: false
+  firstInstallation: true
 
   # -- Image Registry to be used for all workloads. If unset, registry will be assembled from aws.accountId and aws.region
   imageRegistry: "registry.regional.devops-services.ec1.aws.aztec.cloud.allianz/adsr-7sc6s"
@@ -135,7 +135,7 @@ global:
 
   db2Configuration:
     db2SslEnabled: true
-    db2preCheck: false
+    db2preCheck: true
     common:
       # -- Database host to be used for all databases (GCD, all Object Stores, ICN). Takes precedence over individually defined databaseHost parameters.
       databaseHost: ""
