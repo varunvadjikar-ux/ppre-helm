@@ -25,7 +25,7 @@ spec:
   ##END TODO
 
   content_optional_components:
-    cpe: true 
+    cpe: {{ .Values.cpe.enabled }}
     graphql: {{ .Values.graphql.enabled }}
     cmis: false
     css: {{ .Values.css.enabled }}
@@ -861,7 +861,7 @@ spec:
 
     image:
       pull_policy: IfNotPresent
-      repository: registry.regional.devops-services.ew3.aws.aztec.cloud.allianz/adsr-7sc6s/adsr/navigator
+      repository: {{ include "icp4a.image-registry" $ }}/adsr/navigator
       tag: 24.0.0
 
     log:
