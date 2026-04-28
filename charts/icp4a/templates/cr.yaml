@@ -958,7 +958,7 @@ spec:
         initial_delay_seconds: 120
         period_seconds: 10
         timeout_seconds: 120
-        failure_threshold: 6
+        failure_threshold: 30
       readiness:
         period_seconds: 10
         timeout_seconds: 10
