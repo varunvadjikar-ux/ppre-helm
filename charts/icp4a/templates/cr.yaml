@@ -438,6 +438,7 @@ spec:
     custom_annotations: { }
     custom_labels: { }
 
+    {{- if .Values.cpe.enabled }}
     cpe:
       monitor_enabled: {{ .Values.cpe.monitoring.enabled }}
       logging_enabled: {{ .Values.cpe.logging.enabled }}
@@ -553,6 +554,8 @@ spec:
         audience: "sts.amazonaws.com"
         expirationSeconds: 7200 
       
+    {{- end }}
+
     {{ if .Values.tm.enabled }}
     ########################################################
     ## Start of configuration for Task Manager ##
