@@ -13,3 +13,18 @@ data:
             securityIntegrationEnabled="false"
         />
     </server>
+  ldap_context_pool.xml: |
+    <server>
+      <ldapRegistry id="defaultldap1">
+        <contextPool enabled="true" initialSize="1" maxSize="0" timeout="200s" waitTime="3000ms" preferredSize="0"/>
+      </ldapRegistry>
+      <ldapRegistry id="allianzde">
+        <contextPool enabled="true" initialSize="1" maxSize="0" timeout="200s" waitTime="3000ms" preferredSize="0"/>
+      </ldapRegistry>
+      <ldapRegistry id="allianzNA">
+        <contextPool enabled="true" initialSize="1" maxSize="0" timeout="200s" waitTime="3000ms" preferredSize="0"/>
+      </ldapRegistry>
+      <ldapRegistry id="wwg00m">
+        <contextPool enabled="true" initialSize="1" maxSize="0" timeout="200s" waitTime="3000ms" preferredSize="0"/>
+      </ldapRegistry>
+    </server>

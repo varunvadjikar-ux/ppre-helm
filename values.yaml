@@ -104,6 +104,7 @@ global:
 
   additionalDefaultLdapConfigurations:
     allianzDe: false
+    ldapHost: s-allianzde-e1.srv.allianz
 
   additionalLdapConfigurations:
   - ldapId: "allianzNA"
@@ -326,6 +327,7 @@ icp4a:
     enabled: true
     dbSchema: ICNDB
     tableSpace: ICNDB
+    jvmCustomizeOptions: "DELIM=;-Dcom.sun.jndi.ldap.connect.pool.timeout=240000;-Dcom.sun.jndi.ldap.connect.pool.protocol=plain ssl;-DFileNet.WSI.AutoDetectLTPAToken=true;-Dcom.sun.jndi.ldap.object.disableEndpointIdentification=true;-Dcom.sun.jndi.ldap.referral=follow"
     replicas: 1
     image:
       repository: adsr/navigator

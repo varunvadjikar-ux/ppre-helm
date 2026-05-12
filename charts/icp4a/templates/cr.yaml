@@ -164,7 +164,7 @@ spec:
   ldap_configuration_allianzde:
     lc_ldap_id: allianzde
     lc_selected_ldap_type: Microsoft Active Directory
-    lc_ldap_server: s-allianzde-e1.srv.allianz
+    lc_ldap_server: {{ default "s-allianzde-e1.srv.allianz" .Values.global.additionalDefaultLdapConfigurations.ldapHost }}
     lc_ldap_port: 636
 
     {{- if .Values.global.secretManager.enabled }}
@@ -187,7 +187,7 @@ spec:
     lc_ldap_group_member_id_map: "groupofnames:member"
     ad:
       lc_group_filter: "(&(objectClass=group)(cn=%v))"
-      lc_user_filter: "(&(objectClass=person)(|(cn=%v)(mail=%v)))"
+      lc_user_filter: "(&(objectClass=person)(|(cn=%v)(sAMAccountName=%v)(mail=%v)))"
   {{ end }}
 
 
@@ -904,7 +904,7 @@ spec:
       timezone: CET
       jvm_initial_heap_percentage: 20
       jvm_max_heap_percentage: 40
-      jvm_customize_options: "DELIM=;-Dcom.sun.jndi.ldap.connect.pool.timeout=30000;-Dcom.sun.jndi.ldap.connect.pool.protocol=plain ssl;-DFileNet.WSI.AutoDetectLTPAToken=true;-Dcom.sun.jndi.ldap.object.disableEndpointIdentification=true"
+      jvm_customize_options: {{ .Values.icn.jvmCustomizeOptions | quote }}
       icn_jndids_name: 
       icn_schema: {{ .Values.icn.dbSchema }}
       icn_table_space: {{ .Values.icn.tableSpace }}
