@@ -469,7 +469,7 @@ spec:
         time_zone: CET
         jvm_initial_heap_percentage: 18
         jvm_max_heap_percentage: 33
-        jvm_customize_options: "DELIM=;-Dcom.sun.jndi.ldap.connect.pool.timeout=30000;-Dcom.sun.jndi.ldap.connect.pool.protocol=plain ssl;-DAdvanced.S3.SingleUploadRetryTimes=3;-DAdvanced.S3.MultiPartUploadRetryTimes=3;-Dsun.net.http.retryPost=false;-DFileNet.Content.PutBlockSizeKB=10240;-DFileNet.Content.GetBlockSizeKB=10240;-DFileNet.WSI.AutoDetectLTPAToken=true;-Dcom.sun.jndi.ldap.object.disableEndpointIdentification=true"
+        jvm_customize_options: {{ .Values.cpe.jvmCustomizeOptions | quote }}
         gcd_jndi_name: FNGCDDS
         gcd_jndixa_name: FNGCDDSXA
         license: accept

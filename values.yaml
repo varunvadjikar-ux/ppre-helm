@@ -321,6 +321,7 @@ icp4a:
     disable_fips: true
     cleanupSIRegistryFile:
       enabled: false
+    jvmCustomizeOptions: "DELIM=;-Dcom.sun.jndi.ldap.connect.pool.timeout=240000;-Dcom.sun.jndi.ldap.connect.pool.protocol=plain ssl;-DAdvanced.S3.SingleUploadRetryTimes=3;-DAdvanced.S3.MultiPartUploadRetryTimes=3;-Dsun.net.http.retryPost=false;-DFileNet.Content.PutBlockSizeKB=10240;-DFileNet.Content.GetBlockSizeKB=10240;-DFileNet.WSI.AutoDetectLTPAToken=true;-Dcom.sun.jndi.ldap.object.disableEndpointIdentification=true;-Dcom.sun.jndi.ldap.referral=ignore"
     # -- Reference for possible values: https://www.ibm.com/docs/en/cloud-paks/cp-biz-automation/19.0.x?topic=deployment-content-platform-engine-parameters
   
   icn:
