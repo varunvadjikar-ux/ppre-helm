@@ -892,11 +892,18 @@ spec:
     custom_labels: { }
 
 
+    #java_mail:
+     # host: "fncm-exchange1.ibm.com"
+      #port: "25"
+      #sender: "MailAdmin@fncmexchange.com"
+      #ssl_enabled: false
+    {{- if .Values.icn.javaMail.host }}
     java_mail:
-      host: "fncm-exchange1.ibm.com"
-      port: "25"
-      sender: "MailAdmin@fncmexchange.com"
-      ssl_enabled: false
+      host: {{ .Values.icn.javaMail.host | quote }}
+      port: {{ .Values.icn.javaMail.port | quote }}
+      sender: {{ .Values.icn.javaMail.sender | quote }}
+      ssl_enabled: {{ .Values.icn.javaMail.sslEnabled }}
+    {{- end }}
 
     disable_fips: {{ .Values.cpe.disable_fips }}
 

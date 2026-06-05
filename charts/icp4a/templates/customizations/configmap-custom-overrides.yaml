@@ -28,3 +28,38 @@ data:
         <contextPool enabled="true" initialSize="1" maxSize="0" timeout="200s" waitTime="3000ms" preferredSize="0"/>
       </ldapRegistry>
     </server>
+{{- if .Values.icn.javaMail.host }}
+  ibm_icn_mail.xml: |
+    <server>
+      <mailSession mailSessionID="CNMailSession"
+        jndiName="mail/CNMailSession"
+        description="ICN Mail Session"
+        transportProtocol="smtp"
+        host={{ .Values.icn.javaMail.host | quote }}
+        user={{ .Values.icn.javaMail.user | quote }}
+        password="{xor}aDN+d3QXdX0="
+        from={{ .Values.icn.javaMail.sender | quote }} >
+        <property name="mail.smtp.port" value={{ .Values.icn.javaMail.port | quote }} />
+        <property name="mail.smtp.starttls.enable" value="true" />
+        <property name="mail.smtp.ssl.protocols" value="TLSv1.2" />
+        <property name="mail.smtp.auth" value="true" />
+      </mailSession>
+    </server>
+  ibm_icn_mail_ext.xml: |
+    <server>
+      <mailSession id="CNMailSession"
+                   jndiName="mail/CNMailSession"
+                   description="ICN Mail Session"
+                   transportProtocol="smtp"
+                   host={{ .Values.icn.javaMail.host | quote }}
+                   user={{ .Values.icn.javaMail.user | quote }}
+                   password="{xor}aDN+d3QXdX0="
+                   from={{ .Values.icn.javaMail.sender | quote }}>
+        <property name="mail.from" value={{ .Values.icn.javaMail.sender | quote }}/>
+        <property name="mail.smtp.port" value={{ .Values.icn.javaMail.port | quote }}/>
+        <property name="mail.smtp.starttls.enable" value="true"/>
+        <property name="mail.smtp.ssl.protocols" value="TLSv1.2"/>
+        <property name="mail.smtp.auth" value="true"/>
+      </mailSession>
+    </server>
+{{- end }}

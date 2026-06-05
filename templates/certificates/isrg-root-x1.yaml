@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Release.Name }}-cert-isrg-root-x1
+type: Opaque
+stringData:
+  tls.crt: |
+{{ .Files.Get "certificates/ISRGRootX1.pem" | indent 4 }}
