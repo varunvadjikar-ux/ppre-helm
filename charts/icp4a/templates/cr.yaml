@@ -864,7 +864,7 @@ spec:
 
     image:
       pull_policy: IfNotPresent
-      repository: {{ include "icp4a.image-registry" $ }}/adsr/navigator
+      repository: {{ include "icp4a.image-registry" $ }}/adore/navigator-sso
       tag: 24.0.0
 
     log:
@@ -916,6 +916,18 @@ spec:
       icn_schema: {{ .Values.icn.dbSchema }}
       icn_table_space: {{ .Values.icn.tableSpace }}
       allow_remote_plugins_via_http: false
+
+      env:
+        {{- if and .Values.oidcClient .Values.oidcClient.clientId }}
+        - name: OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Release.Name }}-oidc-client-secret
+              key: clientSecret
+              optional: true
+        {{- end }}
+        - name: DISABLE_BASIC_AUTH
+          value: "false"
 
       custom_configmap:
        - name: {{ .Release.Name }}-custom-overrides

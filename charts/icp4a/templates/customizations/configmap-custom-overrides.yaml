@@ -15,36 +15,63 @@ data:
     </server>
   ldap_context_pool.xml: |
     <server>
+      <!-- Liberty context pooling disabled - using JVM-level LDAP connection pooling -->
+      <!-- JVM pool: initsize, maxsize, prefsize, timeout set in jvmCustomizeOptions -->
       <ldapRegistry id="defaultldap1">
-        <contextPool enabled="true" initialSize="1" maxSize="0" timeout="200s" waitTime="3000ms" preferredSize="0"/>
+        <contextPool enabled="false"/>
       </ldapRegistry>
       <ldapRegistry id="allianzde">
-        <contextPool enabled="true" initialSize="1" maxSize="0" timeout="200s" waitTime="3000ms" preferredSize="0"/>
+        <contextPool enabled="false"/>
       </ldapRegistry>
       <ldapRegistry id="allianzNA">
-        <contextPool enabled="true" initialSize="1" maxSize="0" timeout="200s" waitTime="3000ms" preferredSize="0"/>
+        <contextPool enabled="false"/>
       </ldapRegistry>
       <ldapRegistry id="wwg00m">
-        <contextPool enabled="true" initialSize="1" maxSize="0" timeout="200s" waitTime="3000ms" preferredSize="0"/>
+        <contextPool enabled="false"/>
       </ldapRegistry>
     </server>
-{{- if .Values.icn.javaMail.host }}
-  ibm_icn_mail.xml: |
+{{- if and .Values.oidcClient .Values.oidcClient.clientId }}
+  oidc-client.xml: |-
+    <?xml version="1.0" encoding="UTF-8"?>
     <server>
-      <mailSession mailSessionID="CNMailSession"
-        jndiName="mail/CNMailSession"
-        description="ICN Mail Session"
-        transportProtocol="smtp"
-        host={{ .Values.icn.javaMail.host | quote }}
-        user={{ .Values.icn.javaMail.user | quote }}
-        password="{xor}aDN+d3QXdX0="
-        from={{ .Values.icn.javaMail.sender | quote }} >
-        <property name="mail.smtp.port" value={{ .Values.icn.javaMail.port | quote }} />
-        <property name="mail.smtp.starttls.enable" value="true" />
-        <property name="mail.smtp.ssl.protocols" value="TLSv1.2" />
-        <property name="mail.smtp.auth" value="true" />
-      </mailSession>
+        <featureManager>
+            <feature>appSecurity-3.0</feature>
+            <feature>openidConnectClient-1.0</feature>
+            <feature>transportSecurity-1.0</feature>
+        </featureManager>
+        <!--
+            SSO AuthFilter: applies OIDC to internet ingress and LB URLs only.
+            Shared ingress (.agn-dev.) not listed here - falls through to LDAP basic auth.
+        -->
+        <authFilter id="icn-oidc">
+            <requestUrl id="icnPattern" urlPattern={{ .Values.oidcClient.urlPattern | default "/navigator" | quote }} matchType="contains"/>
+            {{- range .Values.oidcClient.ssoHostnames }}
+            <host matchType="equals" name={{ . | quote }}/>
+            {{- end }}
+        </authFilter>
+        <openidConnectClient id={{ .Values.oidcClient.id | default .Release.Name | quote }}
+            clientId={{ .Values.oidcClient.clientId | quote }}
+            clientSecret="${env.OIDC_CLIENT_SECRET}"
+            discoveryEndpoint={{ .Values.oidcClient.discoveryEndpoint | quote }}
+            authorizationEndpointUrl={{ .Values.oidcClient.authEndpoint | quote }}
+            tokenEndpointUrl={{ .Values.oidcClient.tokenEndpoint | quote }}
+            issuerIdentifier={{ .Values.oidcClient.issuerIdentifier | quote }}
+            jwkEndpointUrl={{ .Values.oidcClient.jwkEndpoint | quote }}
+            userInfoEndpointUrl={{ .Values.oidcClient.userInfoEndpoint | quote }}
+            scope="openid email profile"
+            responseType="code"
+            inboundPropagation="supported"
+            signatureAlgorithm="RS256"
+            userIdentifier="email"
+            mapIdentityToRegistryUser="true"
+            authFilterRef="icn-oidc"
+        />
+        {{- if .Values.oidcClient.allowFailOverToBasicAuth }}
+        <webAppSecurity allowFailOverToBasicAuth="true" allowAuthenticationFailOverToAuthMethod="BASIC"/>
+        {{- end }}
     </server>
+{{- end }}
+{{- if .Values.icn.javaMail.host }}
   ibm_icn_mail_ext.xml: |
     <server>
       <mailSession id="CNMailSession"

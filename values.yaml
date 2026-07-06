@@ -135,8 +135,8 @@ global:
 
 
   db2Configuration:
-    db2SslEnabled: true
-    db2preCheck: true
+    db2SslEnabled: false
+    db2preCheck: false
     common:
       # -- Database host to be used for all databases (GCD, all Object Stores, ICN). Takes precedence over individually defined databaseHost parameters.
       databaseHost: ""
@@ -321,7 +321,7 @@ icp4a:
     disable_fips: true
     cleanupSIRegistryFile:
       enabled: false
-    jvmCustomizeOptions: "DELIM=;-Dcom.sun.jndi.ldap.connect.pool.timeout=240000;-Dcom.sun.jndi.ldap.connect.pool.protocol=plain ssl;-DAdvanced.S3.SingleUploadRetryTimes=3;-DAdvanced.S3.MultiPartUploadRetryTimes=3;-Dsun.net.http.retryPost=false;-DFileNet.Content.PutBlockSizeKB=10240;-DFileNet.Content.GetBlockSizeKB=10240;-DFileNet.WSI.AutoDetectLTPAToken=true;-Dcom.sun.jndi.ldap.object.disableEndpointIdentification=true;-Dcom.sun.jndi.ldap.referral=ignore"
+    jvmCustomizeOptions: ""  # Set per environment in custom value files
     # -- Reference for possible values: https://www.ibm.com/docs/en/cloud-paks/cp-biz-automation/19.0.x?topic=deployment-content-platform-engine-parameters
   
   icn:
@@ -335,11 +335,11 @@ icp4a:
       sslEnabled: false
       user: ""
       password: ""
-    jvmCustomizeOptions: "DELIM=;-Dcom.sun.jndi.ldap.connect.pool.timeout=240000;-Dcom.sun.jndi.ldap.connect.pool.protocol=plain ssl;-DFileNet.WSI.AutoDetectLTPAToken=true;-Dcom.sun.jndi.ldap.object.disableEndpointIdentification=true;-Dcom.sun.jndi.ldap.referral=follow"
+    jvmCustomizeOptions: ""  # Set per environment in custom value files
     replicas: 1
     image:
-      repository: adsr/navigator
-      tag: 24.0.0-IF004
+      repository: adore/navigator-sso
+      tag: 24.0.0
       pullPolicy: IfNotPresent
     resources:
       requests:
