@@ -3,12 +3,20 @@ kind: ConfigMap
 metadata:
   name: {{ .Release.Name }}-custom-overrides
 data:
+  http_endpoint.xml: |-
+    <?xml version="1.0" encoding="UTF-8"?>
+    <server>
+        <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" httpsPort="9443">
+            <trustedHeaderOrigin>*</trustedHeaderOrigin>
+        </httpEndpoint>
+    </server>
   http_session.xml: |-
     <?xml version="1.0" encoding="UTF-8"?>
     <server>
         <httpSession
+            cookieName="JSESSIONID"
             cookieHttpOnly="true"
-            cookieSameSite="strict"
+            cookieSameSite="Lax"
             cookieSecure="true"
             securityIntegrationEnabled="false"
         />
@@ -39,42 +47,57 @@ data:
             <feature>openidConnectClient-1.0</feature>
             <feature>transportSecurity-1.0</feature>
         </featureManager>
-        <!--
-            SSO AuthFilter: applies OIDC to internet ingress and LB URLs only.
-            Shared ingress (.agn-dev.) not listed here - falls through to LDAP basic auth.
-        -->
         <authFilter id="icn-oidc">
             <requestUrl id="icnPattern" urlPattern={{ .Values.oidcClient.urlPattern | default "/navigator" | quote }} matchType="contains"/>
-            {{- range .Values.oidcClient.ssoHostnames }}
-            <host matchType="equals" name={{ . | quote }}/>
-            {{- end }}
         </authFilter>
         <openidConnectClient id={{ .Values.oidcClient.id | default .Release.Name | quote }}
             clientId={{ .Values.oidcClient.clientId | quote }}
-            clientSecret="${env.OIDC_CLIENT_SECRET}"
+            clientSecret={{ if .Values.oidcClient.clientSecret }}{{ .Values.oidcClient.clientSecret | quote }}{{ else }}"${env.OIDC_CLIENT_SECRET}"{{ end }}
             discoveryEndpoint={{ .Values.oidcClient.discoveryEndpoint | quote }}
             authorizationEndpointUrl={{ .Values.oidcClient.authEndpoint | quote }}
             tokenEndpointUrl={{ .Values.oidcClient.tokenEndpoint | quote }}
             issuerIdentifier={{ .Values.oidcClient.issuerIdentifier | quote }}
             jwkEndpointUrl={{ .Values.oidcClient.jwkEndpoint | quote }}
             userInfoEndpointUrl={{ .Values.oidcClient.userInfoEndpoint | quote }}
+            {{- if .Values.oidcClient.redirectToRPHostAndPort }}
+            redirectToRPHostAndPort={{ .Values.oidcClient.redirectToRPHostAndPort | quote }}
+            {{- end }}
             scope="openid email profile"
             responseType="code"
             inboundPropagation="supported"
             signatureAlgorithm="RS256"
-            userIdentifier="email"
+            userIdentifier={{ .Values.oidcClient.userIdentifier | default "preferred_username" | quote }}
             mapIdentityToRegistryUser="true"
+            useSystemPropertiesForHttpClientConnections="true"
+            stateCookieName="oidc_state"
             authFilterRef="icn-oidc"
         />
         {{- if .Values.oidcClient.allowFailOverToBasicAuth }}
-        <webAppSecurity allowFailOverToBasicAuth="true" allowAuthenticationFailOverToAuthMethod="BASIC"/>
+        <webAppSecurity sameSiteCookie="Lax" allowFailOverToBasicAuth="true" allowAuthenticationFailOverToAuthMethod="BASIC"/>
         {{- end }}
     </server>
 {{- end }}
-{{- if .Values.icn.javaMail.host }}
-  ibm_icn_mail_ext.xml: |
+
+  ibm_icn_mail.xml: |
     <server>
-      <mailSession id="CNMailSession"
+      <mailSession mailSessionID="CNMailSession"
+        jndiName="mail/CNMailSession"
+        description="ICN Mail Session"
+        transportProtocol="smtp"
+        host={{ .Values.icn.javaMail.host | quote }}
+        user={{ .Values.icn.javaMail.user | quote }}
+        password="{xor}aDN+d3QXdX0="
+        from={{ .Values.icn.javaMail.sender | quote }} >
+        <property name="mail.smtp.port" value={{ .Values.icn.javaMail.port | quote }} />
+        <property name="mail.smtp.starttls.enable" value="true" />
+        <property name="mail.smtp.starttls.required" value="true" />
+        <property name="mail.smtp.ssl.protocols" value="TLSv1.2" />
+        <property name="mail.smtp.auth" value="true" />
+      </mailSession>
+    </server>
+  z_ibm_icn_mail.xml: |
+    <server>
+      <mailSession mailSessionID="CNMailSession"
                    jndiName="mail/CNMailSession"
                    description="ICN Mail Session"
                    transportProtocol="smtp"
@@ -87,6 +110,6 @@ data:
         <property name="mail.smtp.starttls.enable" value="true"/>
         <property name="mail.smtp.ssl.protocols" value="TLSv1.2"/>
         <property name="mail.smtp.auth" value="true"/>
+        <property name="mail.smtp.starttls.required" value="true"/>
       </mailSession>
     </server>
-{{- end }}

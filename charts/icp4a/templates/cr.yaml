@@ -467,8 +467,8 @@ spec:
         target_cpu_utilization_percentage: {{ .Values.cpe.auto_scaling.target_cpu_utilization_percentage }}
       cpe_production_setting:
         time_zone: CET
-        jvm_initial_heap_percentage: 18
-        jvm_max_heap_percentage: 33
+        jvm_initial_heap_percentage: {{ .Values.cpe.jvmInitialHeapPercentage | default 40 }}
+        jvm_max_heap_percentage: {{ .Values.cpe.jvmMaxHeapPercentage | default 66 }}
         jvm_customize_options: {{ .Values.cpe.jvmCustomizeOptions | quote }}
         gcd_jndi_name: FNGCDDS
         gcd_jndixa_name: FNGCDDSXA
@@ -759,7 +759,7 @@ spec:
           ephemeral_storage: {{ .Values.css.resources.limits.ephemeralStorage }}
 
       css_production_setting:
-        jvm_max_heap_percentage: 50
+        jvm_max_heap_percentage: {{ .Values.css.jvmMaxHeapPercentage | default 66 }}
         license: accept
 
         ## Uncomment icc section below to enable IBM Content Collector P8 Content Search Services Support.  Refer to Knowledge Center documentation for details.
@@ -909,8 +909,8 @@ spec:
 
     icn_production_setting:
       timezone: CET
-      jvm_initial_heap_percentage: 20
-      jvm_max_heap_percentage: 40
+      jvm_initial_heap_percentage: {{ .Values.icn.jvmInitialHeapPercentage | default 40 }}
+      jvm_max_heap_percentage: {{ .Values.icn.jvmMaxHeapPercentage | default 66 }}
       jvm_customize_options: {{ .Values.icn.jvmCustomizeOptions | quote }}
       icn_jndids_name: 
       icn_schema: {{ .Values.icn.dbSchema }}
@@ -928,6 +928,14 @@ spec:
         {{- end }}
         - name: DISABLE_BASIC_AUTH
           value: "false"
+        {{- if and .Values.icn.proxy .Values.icn.proxy.enabled }}
+        - name: HTTPS_PROXY
+          value: {{ .Values.icn.proxy.url | quote }}
+        - name: HTTP_PROXY
+          value: {{ .Values.icn.proxy.url | quote }}
+        - name: NO_PROXY
+          value: {{ .Values.icn.proxy.noProxy | quote }}
+        {{- end }}
 
       custom_configmap:
        - name: {{ .Release.Name }}-custom-overrides
