@@ -897,7 +897,8 @@ spec:
       #port: "25"
       #sender: "MailAdmin@fncmexchange.com"
       #ssl_enabled: false
-    {{- if .Values.icn.javaMail.host }}
+    {{- /* managedByChart: the mail session is rendered by configmap-custom-overrides.yaml (with STARTTLS) */}}
+    {{- if and .Values.icn.javaMail.host (not .Values.icn.javaMail.managedByChart) }}
     java_mail:
       host: {{ .Values.icn.javaMail.host | quote }}
       port: {{ .Values.icn.javaMail.port | quote }}

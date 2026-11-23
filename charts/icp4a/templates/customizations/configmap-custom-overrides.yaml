@@ -47,8 +47,9 @@ data:
             <feature>openidConnectClient-1.0</feature>
             <feature>transportSecurity-1.0</feature>
         </featureManager>
-        <authFilter id="icn-oidc">
+        <authFilter id="icn-oidc">        
             <requestUrl id="icnPattern" urlPattern={{ .Values.oidcClient.urlPattern | default "/navigator" | quote }} matchType="contains"/>
+            <requestUrl id="nonSsoPattern" urlPattern="nonsso" matchType="notContain"/>
         </authFilter>
         <openidConnectClient id={{ .Values.oidcClient.id | default .Release.Name | quote }}
             clientId={{ .Values.oidcClient.clientId | quote }}
@@ -70,15 +71,31 @@ data:
             mapIdentityToRegistryUser="true"
             useSystemPropertiesForHttpClientConnections="true"
             stateCookieName="oidc_state"
+            spCookieName="oidc_sp"
+            httpsProxy={{ dig "icn" "proxy" "url" "http://proxy-ppre-dms-wh85h.internet-dev.ec1.aws.aztec.cloud.allianz:8080" .Values.AsMap | quote }}
             authFilterRef="icn-oidc"
         />
         {{- if .Values.oidcClient.allowFailOverToBasicAuth }}
         <webAppSecurity sameSiteCookie="Lax" allowFailOverToBasicAuth="true" allowAuthenticationFailOverToAuthMethod="BASIC"/>
         {{- end }}
     </server>
+  z_oidc_sso_hosts.xml: |-
+    <?xml version="1.0" encoding="UTF-8"?>
+    <server>
+        <authFilter id="icn-oidc">
+            <requestUrl id="icnPattern" urlPattern="/navigator" matchType="contains"/>
+            <requestUrl id="nonSsoPattern" urlPattern="nonsso" matchType="notContain"/>
+        </authFilter>
+    </server>
 {{- end }}
-
-  ibm_icn_mail.xml: |
+{{- /*
+  ICN mail session with SMTP STARTTLS. The operator-generated ibm_icn_mail.xml (built from
+  java_mail in the CR) has no STARTTLS properties, so relays that require it answer
+  "530 Must issue a STARTTLS command first". When icn.javaMail.managedByChart is true,
+  cr.yaml omits java_mail and this file (same name) is the only mail session definition.
+*/}}
+{{- if dig "icn" "javaMail" "managedByChart" false .Values.AsMap }}
+  ibm_icn_mail.xml: |-
     <server>
       <mailSession mailSessionID="CNMailSession"
         jndiName="mail/CNMailSession"
@@ -86,7 +103,7 @@ data:
         transportProtocol="smtp"
         host={{ .Values.icn.javaMail.host | quote }}
         user={{ .Values.icn.javaMail.user | quote }}
-        password="{xor}aDN+d3QXdX0="
+        password="{{ .Values.icn.javaMail.password | replace "&" "&amp;" | replace "\"" "&quot;" | replace "<" "&lt;" }}"
         from={{ .Values.icn.javaMail.sender | quote }} >
         <property name="mail.smtp.port" value={{ .Values.icn.javaMail.port | quote }} />
         <property name="mail.smtp.starttls.enable" value="true" />
@@ -95,21 +112,4 @@ data:
         <property name="mail.smtp.auth" value="true" />
       </mailSession>
     </server>
-  z_ibm_icn_mail.xml: |
-    <server>
-      <mailSession mailSessionID="CNMailSession"
-                   jndiName="mail/CNMailSession"
-                   description="ICN Mail Session"
-                   transportProtocol="smtp"
-                   host={{ .Values.icn.javaMail.host | quote }}
-                   user={{ .Values.icn.javaMail.user | quote }}
-                   password="{xor}aDN+d3QXdX0="
-                   from={{ .Values.icn.javaMail.sender | quote }}>
-        <property name="mail.from" value={{ .Values.icn.javaMail.sender | quote }}/>
-        <property name="mail.smtp.port" value={{ .Values.icn.javaMail.port | quote }}/>
-        <property name="mail.smtp.starttls.enable" value="true"/>
-        <property name="mail.smtp.ssl.protocols" value="TLSv1.2"/>
-        <property name="mail.smtp.auth" value="true"/>
-        <property name="mail.smtp.starttls.required" value="true"/>
-      </mailSession>
-    </server>
+{{- end }}

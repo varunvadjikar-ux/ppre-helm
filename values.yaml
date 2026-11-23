@@ -333,6 +333,7 @@ icp4a:
       port: "25"
       sender: ""
       sslEnabled: false
+      managedByChart: false  # true = chart renders ibm_icn_mail.xml with STARTTLS; operator java_mail is omitted
       user: ""
       password: ""
     jvmCustomizeOptions: ""  # Set per environment in custom value files
